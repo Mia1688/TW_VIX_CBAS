@@ -1,0 +1,5 @@
+__pycache__/
+*.log
+# raw TPEx CB files (400MB+); the parsed tables in data/*.csv.gz are committed
+data/raw/cb/
+docs/snapshot.html
