@@ -1,4 +1,4 @@
-# 恐慌進場觀測站（TAIEX × CB × CBAS）
+# 台股溫度計（TAIEX × CB × CBAS）
 
 研究問題：**市場極度恐慌時進場，是否有超額報酬？** 同時觀察可轉債（CB）與 CBAS 的市場溫度。
 
@@ -40,3 +40,27 @@ cd ../docs && python -m http.server # 開 http://localhost:8000
 
 `.github/workflows/daily.yml` 每個交易日台北時間 18:17 執行 `update.py` 並把資料 commit 回 repo。
 在 GitHub repo 設定 **Pages → Deploy from branch → `/docs`** 即可成為每天更新的網頁。
+
+## 網站結構與新增頁籤
+
+`docs/` 是網站本體（GitHub Pages 直接發佈這個資料夾）：
+
+```
+docs/index.html        外框：左側頁籤欄 + 內容區、配色與版面
+docs/js/core.js        資料載入、網址路由（#overview 等）、圖表與溫度色階工具
+docs/js/tabs.js        頁籤清單（左側欄的順序、分組、溫度標籤）
+docs/js/tabs/<id>.js   每個頁籤一個檔案
+docs/data/*.json       每天由 scripts/analyze.py 產生
+```
+
+**溫度**：0° 冰點（比歷史上任何一天都恐慌）～ 100° 過熱。每個分項溫度都是「目前讀數在過去所有交易日中的百分位」，
+綜合溫度是分項平均。計算在 `scripts/analyze.py` 的 `temp.json` 段落。
+
+**新增一個頁籤**：
+
+1. 在 `docs/js/tabs.js` 加一筆 `{ id: "vix", label: "台指 VIX", src: "js/tabs/vix.js", temp: "vix" }`（`temp` 可省略）。
+2. 新增 `docs/js/tabs/vix.js`：
+   ```js
+   Thermo.tab("vix", { render(el, data) { el.innerHTML = "<h1>台指 VIX</h1>"; } });
+   ```
+3. 若需要新資料：在 `scripts/` 加抓取程式，並在 `analyze.py` 輸出新的 `docs/data/*.json`、加進 `core.js` 的載入清單。

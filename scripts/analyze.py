@@ -274,6 +274,26 @@ def main():
                          "rows": t.astype(object).where(t.notna(), None).values.tolist(),
                          "cols": cols}),
                   open(os.path.join(OUT, "cb_today.json"), "w"), ensure_ascii=False)
+
+    # ---- market temperature: 0 = 冰點 (extreme panic) ... 100 = 過熱
+    # each gauge is an expanding (past-only) percentile, so 10° means colder
+    # than 90% of all earlier days of that gauge
+    temp = pd.DataFrame(index=tx.index)
+    temp["index"] = 100 - tx.score
+    if cb is not None:
+        b = cb.pct_below100.expanding(250).rank(pct=True) * 100
+        temp["cb"] = 100 - b.reindex(tx.index, method="ffill", limit=3)
+    if board_agg is not None:
+        c = board_agg.cbas_med.expanding(120).rank(pct=True) * 100
+        temp["cbas"] = c.reindex(tx.index, method="ffill", limit=3)
+    temp["all"] = temp.mean(axis=1, skipna=True)
+    temp = temp[temp["all"].notna() & (temp.index >= "1992-01-01")]
+    lt = temp.iloc[-1]
+    tj = series_json(temp, list(temp.columns), 1)
+    tj["latest"] = {k: (None if pd.isna(lt[k]) else round(float(lt[k]), 1))
+                    for k in temp.columns}
+    tj["date_latest"] = temp.index[-1].strftime("%Y-%m-%d")
+    json.dump(clean(tj), open(os.path.join(OUT, "temp.json"), "w"), ensure_ascii=False)
     print("ok", status)
 
 
