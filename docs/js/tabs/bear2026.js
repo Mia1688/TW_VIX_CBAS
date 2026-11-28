@@ -129,7 +129,7 @@
 
   let body = null;
   const loadData = () => window.BEAR2026 ? Promise.resolve() : new Promise((ok, bad) => {
-    const s = document.createElement("script"); s.src = "research/bear2026-data.js"; s.onload = ok; s.onerror = bad; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = Thermo.v("research/bear2026-data.js"); s.onload = ok; s.onerror = bad; document.head.appendChild(s);
   });
 
   Thermo.tab("bear2026", {
@@ -145,7 +145,7 @@
         </header>
         <div class="rpt"><p class="sub">載入研究內容…</p></div>`;
       const root = el.querySelector(".rpt");
-      Promise.all([body || fetch("research/bear2026.html").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }), loadData()])
+      Promise.all([body || fetch(Thermo.v("research/bear2026.html")).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }), loadData()])
         .then(([html]) => { body = html; root.innerHTML = html; draw(root); })
         .catch(() => { root.innerHTML = `<p>研究內容載入失敗，請重新整理。</p>`; });
     },

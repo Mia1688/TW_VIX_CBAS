@@ -182,7 +182,13 @@ td.wrap{white-space:normal;min-width:16ch}
   </nav>
   <main class="view" id="view" tabindex="-1"><div class="view-inner"><p class="sub">載入中…</p></div></main>
 </div>
-<script src="js/core.js"></script>
-<script src="js/tabs.js"></script>
+<script>
+/* load site scripts with an hourly version tag so a new deploy shows up
+   without a hard refresh (GitHub Pages lets browsers cache files 10 min) */
+window.__V = new Date().toISOString().slice(0, 13).replace(/\D/g, "");
+["js/core.js", "js/tabs.js"].forEach(function (src) {
+  var s = document.createElement("script"); s.src = src + "?v=" + window.__V; s.async = false; document.body.appendChild(s);
+});
+</script>
 </body>
 </html>

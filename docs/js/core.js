@@ -5,6 +5,7 @@ window.Thermo = (() => {
   const T = { mods: {}, groups: [], items: {}, data: null };
   const $ = (s, el = document) => el.querySelector(s);
   T.$ = $;
+  T.v = u => u + (u.includes("?") ? "&" : "?") + "v=" + (window.__V || "");
   T.css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
   // ---------- number formatting
@@ -78,7 +79,7 @@ window.Thermo = (() => {
   T.tab = (id, mod) => { T.mods[id] = mod; };
   const loaded = {};
   const loadScript = src => loaded[src] || (loaded[src] = new Promise((ok, bad) => {
-    const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = T.v(src); s.onload = ok; s.onerror = bad; document.head.appendChild(s);
   }));
 
   function renderNav() {
@@ -121,7 +122,8 @@ window.Thermo = (() => {
     renderNav(); route();
     addEventListener("hashchange", route);
   });
-  addEventListener("DOMContentLoaded", () => {
+  const onReady = f => document.readyState === "loading" ? addEventListener("DOMContentLoaded", f) : f();
+  onReady(() => {
     $("#themeBtn").onclick = () => {
       const dark = matchMedia("(prefers-color-scheme: dark)").matches;
       const cur = document.documentElement.dataset.theme || (dark ? "dark" : "light");
