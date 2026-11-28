@@ -18,6 +18,7 @@ Thermo.registerTabs([
   ]},
   { group: "研究", items: [
     { id: "backtest", label: "恐慌進場回測", src: "js/tabs/backtest.js" },
+    { id: "bear2026", label: "2026 空頭對照", src: "js/tabs/bear2026.js" },
   ]},
   { group: "規劃中", items: [
     { id: "vix", label: "台指 VIX", soon: true },
